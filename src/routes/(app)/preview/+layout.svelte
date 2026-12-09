@@ -111,6 +111,24 @@
 		chosen.fluidWidth = undefined;
 	};
 
+	const pages = [
+		{
+			id: '/(app)/preview/home',
+			href: resolve('/(app)/preview/home'),
+			label: 'Home'
+		},
+		{
+			id: '/(app)/preview/article',
+			href: resolve('/(app)/preview/article'),
+			label: 'Article'
+		},
+		{
+			id: '/(app)/preview/blog',
+			href: resolve('/(app)/preview/blog'),
+			label: 'Blog'
+		}
+	];
+
 	// like the navigation: the current width is plain text, the rest are
 	// buttons with cobalt hover and focus
 	const widthItem =
@@ -135,6 +153,29 @@
 		<div
 			class="mb-6 flex flex-row flex-wrap items-center justify-center gap-x-6 gap-y-3"
 		>
+			<!-- one Preview in the dock; the page to preview is picked here -->
+			<nav aria-label="Preview pages">
+				<ul class="flex w-fit flex-row border border-black bg-white">
+					{#each pages as item (item.id)}
+						<li class="contents">
+							{#if page.route.id === item.id}
+								<span
+									class={cn(widthItem, 'bg-black text-white')}
+									aria-current="page">{item.label}</span
+								>
+							{:else}
+								<a
+									href={item.href}
+									class={cn(
+										widthItem,
+										'bg-white text-black hover:bg-cobalt-500 hover:text-white focus-visible:bg-cobalt-500 focus-visible:text-white focus-visible:outline-none'
+									)}>{item.label}</a
+								>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			</nav>
 			<ul
 				class="flex w-fit flex-row border border-black bg-white"
 				aria-label="Page width"

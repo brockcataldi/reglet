@@ -45,7 +45,7 @@
 	>
 		<!-- each cell's label names its breakpoint, so this row is visual -->
 		<ul
-			class="sticky top-[4.5625rem] z-[5] col-span-full grid grid-cols-subgrid"
+			class="sticky top-0 z-[5] col-span-full grid grid-cols-subgrid"
 			aria-hidden="true"
 		>
 			<li></li>
@@ -83,7 +83,7 @@
 						<li class="p-4">
 							<h2
 								id={`tag-${tag.id}`}
-								class="w-fit scroll-mt-60 border bg-sunburst-500 px-5 py-3 text-2xl font-bold"
+								class="w-fit scroll-mt-40 border bg-sunburst-500 px-5 py-3 text-2xl font-bold"
 							>
 								{tag.name}
 							</h2>
