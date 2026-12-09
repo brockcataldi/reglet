@@ -1,146 +1,107 @@
 <script lang="ts">
+	import {
+		ALargeSmall,
+		Download,
+		Eye,
+		Settings,
+		Tags
+	} from '@lucide/svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 
-	import NavigationItem from './_layout-components/NavigationItem.svelte';
+	import DockItem, {
+		type DockItemProps
+	} from './_layout-components/DockItem.svelte';
 
 	let { children } = $props();
 
 	let routeId = $derived(page.route.id ?? '');
 
-	type Item = { id: string; href: string; label: string };
+	type Item = Omit<DockItemProps, 'active' | 'current'> & {
+		// the route, or the folder of routes, the item stands for
+		id: string;
+	};
 
-	const sections: (Item & { pages: Item[] })[] = [
+	// grouped like the work: edit the scale, check it in a page, then the
+	// project's own settings and the way out
+	const groups: { label: string; items: Item[] }[] = [
 		{
-			id: '/(app)/editor',
-			href: resolve('/(app)/editor/specimen'),
 			label: 'Editor',
-			pages: [
+			items: [
 				{
 					id: '/(app)/editor/specimen',
 					href: resolve('/(app)/editor/specimen'),
-					label: 'Specimen'
+					label: 'Specimen',
+					icon: ALargeSmall
 				},
 				{
 					id: '/(app)/editor/tag',
 					href: resolve('/(app)/editor/tag'),
-					label: 'Tags'
+					label: 'Tags',
+					icon: Tags
 				}
 			]
 		},
 		{
-			id: '/(app)/preview',
-			href: resolve('/(app)/preview/home'),
 			label: 'Preview',
-			pages: [
+			items: [
 				{
-					id: '/(app)/preview/home',
+					id: '/(app)/preview',
 					href: resolve('/(app)/preview/home'),
-					label: 'Home'
+					label: 'Preview',
+					icon: Eye
+				}
+			]
+		},
+		{
+			label: 'Project',
+			items: [
+				{
+					id: '/(app)/settings',
+					href: resolve('/(app)/settings'),
+					label: 'Settings',
+					icon: Settings
 				},
 				{
-					id: '/(app)/preview/article',
-					href: resolve('/(app)/preview/article'),
-					label: 'Article'
-				},
-				{
-					id: '/(app)/preview/blog',
-					href: resolve('/(app)/preview/blog'),
-					label: 'Blog'
+					id: '/(app)/export',
+					href: resolve('/(app)/export'),
+					label: 'Export',
+					icon: Download
 				}
 			]
 		}
 	];
 
-	const utilities: Item[] = [
-		{
-			id: '/(app)/settings',
-			href: resolve('/(app)/settings'),
-			label: 'Settings'
-		},
-		{
-			id: '/(app)/export',
-			href: resolve('/(app)/export'),
-			label: 'Export'
-		}
-	];
-
-	const inSection = (id: string) =>
+	const within = (id: string) =>
 		routeId === id || routeId.startsWith(`${id}/`);
-
-	let section = $derived(sections.find((s) => inSection(s.id)));
 </script>
 
-<div class="h-dvh w-full">
-	<header
-		class="fixed top-0 left-0 z-10 w-full border-b border-b-black bg-white"
+<div class="min-h-dvh w-full">
+	<!-- room under the content so the dock never hides the last of it -->
+	<main class="relative min-h-dvh w-full pb-28">
+		{@render children?.()}
+	</main>
+
+	<nav
+		aria-label="Main"
+		class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2 border border-black bg-white shadow-[4px_4px_0_black]"
 	>
-		<div class="flex flex-row items-center justify-between">
-			<div class="flex flex-row items-center justify-start">
-				<div
-					class="h-9 w-40 border-r border-r-black bg-sunburst-500 px-2 text-black"
-				>
-					<p class="text-3xl font-bold tracking-tighter">Reglet</p>
-				</div>
-				<nav aria-label="Main">
-					<ul class="flex flex-row">
-						{#each sections as item (item.id)}
-							<li class="w-fit">
-								<NavigationItem
-									href={item.href}
-									border="r"
-									active={inSection(item.id)}
-									current={routeId === item.id}
-								>
-									{item.label}
-								</NavigationItem>
+		<ul class="flex flex-row">
+			{#each groups as group (group.label)}
+				<li class="border-r border-black last:border-r-0">
+					<ul class="flex flex-row" aria-label={group.label}>
+						{#each group.items as { id, ...item } (id)}
+							<li>
+								<DockItem
+									{...item}
+									active={within(id)}
+									current={routeId === id}
+								/>
 							</li>
 						{/each}
 					</ul>
-				</nav>
-			</div>
-			<ul class="flex flex-row">
-				{#each utilities as item (item.id)}
-					<li class="w-fit">
-						<NavigationItem
-							href={item.href}
-							border="l"
-							active={routeId === item.id}
-						>
-							{item.label}
-						</NavigationItem>
-					</li>
-				{/each}
-			</ul>
-		</div>
-		{#if section}
-			<nav
-				class="border-t border-t-black"
-				aria-label={`${section.label} pages`}
-			>
-				<ul class="flex flex-row">
-					{#each section.pages as item (item.id)}
-						<li class="w-fit">
-							<NavigationItem
-								href={item.href}
-								border="r"
-								active={routeId === item.id}
-							>
-								{item.label}
-							</NavigationItem>
-						</li>
-					{/each}
-				</ul>
-			</nav>
-		{/if}
-	</header>
-
-	<main
-		class={[
-			'relative min-h-dvh w-full',
-			section ? 'mt-[4.5625rem]' : 'mt-9'
-		]}
-	>
-		{@render children?.()}
-	</main>
+				</li>
+			{/each}
+		</ul>
+	</nav>
 </div>
